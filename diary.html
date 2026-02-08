@@ -1,92 +1,61 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Diary</title>
-    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Diary</h1>
-        <div id="entries">
-            <!-- Diary entries will be dynamically generated here -->
-        </div>
-        <textarea id="newEntry" placeholder="Write your diary entry..."></textarea>
-        <button id="addEntry">Add Entry</button>
-        <div id="emojiPicker" style="display:none;">
-            <span class="emoji" onclick="selectEmoji('😊')">😊</span>
-            <span class="emoji" onclick="selectEmoji('😢')">😢</span>
-            <span class="emoji" onclick="selectEmoji('😡')">😡</span>
-            <span class="emoji" onclick="selectEmoji('😎')">😎</span>
-            <span class="emoji" onclick="selectEmoji('😍')">😍</span>
-        </div>
-        <button id="emojiButton">Emoji</button>
-    </div>
+    <h1>Diary Entries</h1>
+    <div id="entries"></div>
+
+    <textarea id="newEntry" placeholder="Write your entry here..."></textarea><br>
+    <button id="saveEntry">Save Entry</button>
+
     <script>
-        const entriesDiv = document.getElementById('entries');
-        const newEntry = document.getElementById('newEntry');
-        const addEntryBtn = document.getElementById('addEntry');
-        const emojiPicker = document.getElementById('emojiPicker');
-        const emojiButton = document.getElementById('emojiButton');
+        const entriesContainer = document.getElementById('entries');
+        const newEntryInput = document.getElementById('newEntry');
+        const saveEntryButton = document.getElementById('saveEntry');
+        const apiUrl = 'https://api.github.com/gists';
 
-        function selectEmoji(emoji) {
-            newEntry.value += emoji;
-            emojiPicker.style.display = 'none';
+        // Fetch diary entries from GitHub Gist
+        async function fetchEntries() {
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+            const entries = data.map(gist => gist.description).join('\n');
+            entriesContainer.textContent = entries;
         }
 
-        emojiButton.onclick = () => {
-            emojiPicker.style.display = emojiPicker.style.display === 'none' ? 'block' : 'none';
-        };
-
-        function addEntry(content) {
-            const entry = document.createElement('div');
-            entry.classList.add('diary-entry');
-            entry.innerHTML = `<p>${content}</p><button onclick="editEntry(this)">Edit</button><button onclick="deleteEntry(this)">Delete</button><button onclick="replyEntry(this)">Reply</button>`;
-            entriesDiv.appendChild(entry);
-        }
-
-        function editEntry(button) {
-            const entryDiv = button.parentElement;
-            const content = entryDiv.querySelector('p');
-            const newContent = prompt('Edit your entry:', content.innerText);
-            if (newContent) {
-                content.innerText = newContent;
+        // Save a new diary entry to GitHub Gist
+        async function saveEntry(entry) {
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'token YOUR_GITHUB_TOKEN'
+                },
+                body: JSON.stringify({
+                    description: entry,
+                    public: true
+                })
+            });
+            if (response.ok) {
+                await fetchEntries();
+                newEntryInput.value = '';
+            } else {
+                console.error('Failed to save entry');
             }
         }
 
-        function deleteEntry(button) {
-            const entryDiv = button.parentElement;
-            entriesDiv.removeChild(entryDiv);
-        }
-
-        function replyEntry(button) {
-            const entryDiv = button.parentElement;
-            const replyContent = prompt('Reply to this entry:');
-            if (replyContent) {
-                const reply = document.createElement('div');
-                reply.classList.add('reply');
-                reply.innerHTML = `<p>${replyContent}</p><button onclick="deleteEntry(this)">Delete Reply</button>`;
-                entryDiv.appendChild(reply);
+        // Event listener for save button
+        saveEntryButton.addEventListener('click', () => {
+            const entry = newEntryInput.value;
+            if (entry) {
+                saveEntry(entry);
             }
-        }
+        });
 
-        addEntryBtn.onclick = () => {
-            const content = newEntry.value;
-            if (content) {
-                addEntry(content);
-                newEntry.value = '';
-            }
-        };
+        // Initial fetch of diary entries
+        fetchEntries();
     </script>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #f0f0f0; }
-        .container { max-width: 600px; margin: 0 auto; padding: 20px; background: white; border-radius: 8px; }
-        .diary-entry { margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
-        .reply { margin-left: 20px; background-color: #e9ffe9; padding: 5px; border-radius: 4px; }
-        textarea { width: 100%; height: 100px; }
-        #emojiPicker { display: flex; }
-        .emoji { cursor: pointer; margin-right: 5px; }
-    </style>
 </body>
 </html>
