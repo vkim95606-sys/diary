@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Diary</title>
+</head>
+<body>
+    <h1>Welcome to the Community Diary</h1>
+    <p>This is a space where community members can share their thoughts and experiences.</p>
+    <form id="diary-form">
+        <label for="entry">Your Diary Entry:</label><br>
+        <textarea id="entry" name="entry" rows="4" cols="50"></textarea><br>
+        <input type="submit" value="Submit">
+    </form>
+    <div id="entries">
+        <h2>Your Entries</h2>
+        <ul>
+            <!-- Diary entries will be displayed here -->
+        </ul>
+    </div>
+    <script>
+        const form = document.getElementById('diary-form');
+        const entriesList = document.getElementById('entries').querySelector('ul');
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const entryText = document.getElementById('entry').value;
+            const li = document.createElement('li');
+            li.textContent = entryText;
+            entriesList.appendChild(li);
+            form.reset();
+        });
+    </script>
+</body>
+</html>
